@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日光 · 奧之細道 — 景點與美食指南</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1208;--gold:#c8942a;--red:#b5312a;--cream:#f5f0e8;--mist:#e8e2d6;--shadow:rgba(26,18,8,0.18);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-weight:300;overflow-x:hidden;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+.loader-text{font-family:'Noto Serif TC',serif;font-size:2rem;color:var(--gold);font-weight:700;letter-spacing:.3em;animation:pulse 1.5s ease-in-out infinite;}
+.loader-bar{width:120px;height:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden;}
+.loader-bar::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--gold);animation:load 1.2s ease-in-out infinite;}
+@keyframes load{to{left:100%;}}
+@keyframes pulse{0%,100%{opacity:.7;}50%{opacity:1;}}
+
+/* HERO */
+#hero{position:relative;height:100vh;min-height:600px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#1a1208;}
+#hero-svg-bg{position:absolute;inset:0;width:100%;height:100%;animation:heroZoom 18s ease-in-out infinite alternate;}
+@keyframes heroZoom{from{transform:scale(1.06);}to{transform:scale(1.00);}}
+#hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,18,8,.1) 0%,rgba(26,18,8,.6) 100%);}
+#hero-content{position:relative;z-index:2;text-align:center;color:#fff;padding:2rem;}
+.hero-kana{font-size:clamp(.9rem,2vw,1.1rem);letter-spacing:.5em;color:var(--gold);font-weight:400;opacity:0;animation:fadeUp 1s .4s forwards;}
+.hero-title{font-family:'Noto Serif TC',serif;font-size:clamp(3rem,8vw,6rem);font-weight:900;line-height:1;margin:.3em 0;text-shadow:0 4px 32px rgba(0,0,0,.6);opacity:0;animation:fadeUp 1s .7s forwards;}
+.hero-sub{font-size:clamp(.9rem,2vw,1.1rem);letter-spacing:.25em;color:rgba(255,255,255,.8);opacity:0;animation:fadeUp 1s 1s forwards;}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(255,255,255,.6);font-size:.75rem;letter-spacing:.2em;animation:bounce 2s 2s infinite;}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.5));}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(8px);}}
+
+/* NAV */
+#mainNav{position:sticky;top:0;z-index:100;background:rgba(245,240,232,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(200,148,42,.2);transition:box-shadow .3s;}
+#mainNav.scrolled{box-shadow:0 2px 24px var(--shadow);}
+.nav-brand{font-family:'Noto Serif TC',serif;font-weight:700;font-size:1.2rem;color:var(--red)!important;letter-spacing:.1em;}
+.nav-link-custom{color:var(--ink)!important;font-size:.85rem;letter-spacing:.12em;padding:.5rem 1rem!important;position:relative;transition:color .2s;}
+.nav-link-custom::after{content:'';position:absolute;bottom:4px;left:1rem;right:1rem;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s;}
+.nav-link-custom:hover{color:var(--gold)!important;}
+.nav-link-custom:hover::after{transform:scaleX(1);}
+
+/* SECTION HEADER */
+.sec-header{text-align:center;padding:5rem 1rem 3rem;}
+.sec-eyebrow{font-size:.75rem;letter-spacing:.35em;color:var(--gold);font-weight:500;text-transform:uppercase;display:block;margin-bottom:.75rem;}
+.sec-title{font-family:'Noto Serif TC',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--ink);line-height:1.2;}
+.sec-divider{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:1.5rem;}
+.divider-line{height:1px;width:60px;background:linear-gradient(to right,transparent,var(--gold));}
+.divider-line:last-child{background:linear-gradient(to left,transparent,var(--gold));}
+.divider-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);}
+
+/* FILTER */
+.filter-wrap{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:2.5rem;padding:0 1rem;}
+.filter-btn{border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:.8rem;letter-spacing:.15em;padding:.4rem 1.2rem;border-radius:0;cursor:pointer;transition:all .25s;font-family:'Noto Sans TC',sans-serif;}
+.filter-btn:hover,.filter-btn.active{background:var(--gold);color:#fff;}
+
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2rem;padding:0 1rem 4rem;max-width:1200px;margin:0 auto;}
+.spot-card{background:#fff;border:1px solid var(--mist);overflow:hidden;cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s;opacity:0;transform:translateY(30px);}
+.spot-card.visible{animation:cardIn .6s forwards;}
+@keyframes cardIn{to{opacity:1;transform:translateY(0);}}
+.spot-card:hover{transform:translateY(-6px)!important;box-shadow:0 16px 48px var(--shadow);}
+.card-img-wrap{position:relative;height:220px;overflow:hidden;background:#f0ebe0;}
+.card-img-wrap svg{width:100%;height:100%;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1);}
+.spot-card:hover .card-img-wrap svg{transform:scale(1.06);}
+.card-badge{position:absolute;top:1rem;left:1rem;background:var(--red);color:#fff;font-size:.7rem;letter-spacing:.15em;padding:.25rem .75rem;font-weight:500;z-index:1;}
+.card-body-custom{padding:1.5rem;}
+.card-jp{font-size:.75rem;color:var(--gold);letter-spacing:.25em;margin-bottom:.3rem;}
+.card-title-custom{font-family:'Noto Serif TC',serif;font-size:1.2rem;font-weight:700;margin-bottom:.75rem;line-height:1.3;}
+.card-desc{font-size:.85rem;line-height:1.8;color:#555;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.card-meta{display:flex;align-items:center;gap:1rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--mist);font-size:.78rem;color:#888;}
+.meta-icon{color:var(--gold);}
+.card-more{display:inline-block;margin-top:1rem;font-size:.78rem;letter-spacing:.2em;color:var(--red);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s;}
+.card-more:hover{border-color:var(--red);color:var(--red);}
+
+/* MODAL */
+.modal-content-custom{border:none;border-radius:0;overflow:hidden;background:var(--cream);}
+.modal-svg-hero{width:100%;height:280px;display:block;background:#f0ebe0;}
+.modal-badge{display:inline-block;background:var(--red);color:#fff;font-size:.7rem;letter-spacing:.15em;padding:.25rem .75rem;margin-bottom:.75rem;}
+.modal-title-jp{font-size:.85rem;color:var(--gold);letter-spacing:.3em;margin-bottom:.3rem;}
+.modal-title-main{font-family:'Noto Serif TC',serif;font-size:1.8rem;font-weight:900;margin-bottom:1rem;line-height:1.2;}
+.modal-body-text{font-size:.9rem;line-height:2;color:#444;}
+.modal-info-row{display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem;margin-bottom:.6rem;color:#555;}
+.info-label{min-width:4rem;color:var(--gold);font-weight:500;}
+.btn-wiki{display:inline-flex;align-items:center;gap:.5rem;background:var(--ink);color:#fff;border:none;padding:.65rem 1.5rem;font-size:.82rem;letter-spacing:.15em;text-decoration:none;transition:background .2s;margin-top:1rem;}
+.btn-wiki:hover{background:var(--red);color:#fff;}
+
+/* MAP */
+#map-section{background:var(--ink);padding:5rem 1rem;text-align:center;}
+.map-embed{max-width:900px;margin:2.5rem auto 0;border:3px solid rgba(200,148,42,.3);}
+.map-embed iframe{width:100%;height:420px;display:block;}
+
+/* TIPS */
+#tips{background:var(--mist);padding:5rem 1rem;}
+.tip-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem;max-width:1000px;margin:2.5rem auto 0;}
+.tip-card{background:#fff;padding:2rem 1.5rem;border-top:3px solid var(--gold);opacity:0;transform:translateY(20px);}
+.tip-card.visible{animation:cardIn .5s forwards;}
+.tip-icon{font-size:1.8rem;margin-bottom:1rem;display:block;color:var(--gold);}
+.tip-title{font-family:'Noto Serif TC',serif;font-weight:700;margin-bottom:.5rem;font-size:1rem;}
+.tip-text{font-size:.82rem;line-height:1.9;color:#666;}
+
+/* FOOTER */
+footer{background:var(--ink);color:rgba(255,255,255,.5);text-align:center;padding:2.5rem 1rem;font-size:.78rem;letter-spacing:.1em;line-height:2;}
+footer a{color:var(--gold);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+
+/* BACK TO TOP */
+#backTop{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:var(--red);color:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;opacity:0;transform:translateY(20px);transition:all .3s;z-index:999;}
+#backTop.show{opacity:1;transform:translateY(0);}
+#backTop:hover{background:var(--gold);}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-text">日 光</div><div class="loader-bar"></div></div>
+
+<section id="hero">
+  <svg id="hero-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- sky gradient -->
+    <defs>
+      <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d1a2e"/>
+        <stop offset="60%" stop-color="#1a2a1a"/>
+        <stop offset="100%" stop-color="#2a1a08"/>
+      </linearGradient>
+      <radialGradient id="hmoon" cx="72%" cy="18%" r="8%">
+        <stop offset="0%" stop-color="#ffd97a" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#c8942a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#hsky)"/>
+    <!-- moon glow -->
+    <circle cx="1040" cy="160" r="55" fill="#ffd97a" opacity=".18"/>
+    <circle cx="1040" cy="160" r="36" fill="#ffe8a0" opacity=".55"/>
+    <circle cx="1040" cy="160" r="22" fill="#fff5d0" opacity=".9"/>
+    <!-- stars -->
+    <circle cx="100" cy="80" r="1.5" fill="#fff" opacity=".7"/>
+    <circle cx="220" cy="50" r="1" fill="#fff" opacity=".5"/>
+    <circle cx="380" cy="120" r="1.5" fill="#fff" opacity=".6"/>
+    <circle cx="560" cy="60" r="1" fill="#fff" opacity=".5"/>
+    <circle cx="740" cy="90" r="2" fill="#fff" opacity=".7"/>
+    <circle cx="900" cy="40" r="1" fill="#fff" opacity=".5"/>
+    <circle cx="1200" cy="70" r="1.5" fill="#fff" opacity=".6"/>
+    <circle cx="1350" cy="110" r="1" fill="#fff" opacity=".4"/>
+    <circle cx="170" cy="200" r="1" fill="#fff" opacity=".3"/>
+    <circle cx="460" cy="180" r="1.5" fill="#fff" opacity=".4"/>
+    <circle cx="820" cy="150" r="1" fill="#fff" opacity=".3"/>
+    <!-- distant mountains -->
+    <polygon points="0,600 200,350 400,500 600,300 800,480 1000,280 1200,420 1440,320 1440,900 0,900" fill="#0f1f0f" opacity=".9"/>
+    <!-- mid mountains -->
+    <polygon points="0,700 160,520 320,620 500,460 680,580 860,430 1040,560 1200,480 1380,560 1440,520 1440,900 0,900" fill="#162614" opacity=".95"/>
+    <!-- foreground ridge -->
+    <polygon points="0,800 300,700 500,750 700,680 900,730 1100,690 1300,740 1440,700 1440,900 0,900" fill="#1a1208"/>
+    <!-- torii gate silhouette -->
+    <rect x="660" y="540" width="18" height="200" fill="#8b1a10" opacity=".85"/>
+    <rect x="762" y="540" width="18" height="200" fill="#8b1a10" opacity=".85"/>
+    <rect x="640" y="530" width="160" height="16" rx="4" fill="#b5312a" opacity=".9"/>
+    <rect x="648" y="550" width="144" height="10" rx="3" fill="#c8402a" opacity=".85"/>
+    <!-- cedar trees silhouette -->
+    <polygon points="120,900 140,700 160,900" fill="#0d1a0d"/>
+    <polygon points="150,900 175,680 200,900" fill="#0f1f0f"/>
+    <polygon points="1260,900 1280,710 1300,900" fill="#0d1a0d"/>
+    <polygon points="1290,900 1315,690 1340,900" fill="#0f1f0f"/>
+    <polygon points="1320,900 1340,720 1360,900" fill="#0d1a0d"/>
+    <!-- red lanterns -->
+    <ellipse cx="680" cy="510" rx="12" ry="16" fill="#cc2200" opacity=".8"/>
+    <rect x="678" y="494" width="4" height="8" fill="#8b4513"/>
+    <ellipse cx="760" cy="510" rx="12" ry="16" fill="#cc2200" opacity=".8"/>
+    <rect x="758" y="494" width="4" height="8" fill="#8b4513"/>
+  </svg>
+  <div id="hero-overlay"></div>
+  <div id="hero-content">
+    <p class="hero-kana">NIKKO · TOCHIGI · JAPAN</p>
+    <h1 class="hero-title">日 光</h1>
+    <p class="hero-sub">千年古都的山水與靈境</p>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div><span>SCROLL</span></div>
+</section>
+
+<nav id="mainNav" class="py-2">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="nav-brand text-decoration-none" href="#">日 光</a>
+    <div class="d-flex gap-1 flex-wrap">
+      <a class="nav-link-custom text-decoration-none" href="#spots">景點</a>
+      <a class="nav-link-custom text-decoration-none" href="#food">美食</a>
+      <a class="nav-link-custom text-decoration-none" href="#map-section">地圖</a>
+      <a class="nav-link-custom text-decoration-none" href="#tips">旅遊貼士</a>
+    </div>
+  </div>
+</nav>
+
+<section id="spots">
+  <div class="sec-header">
+    <span class="sec-eyebrow">SIGHTSEEING</span>
+    <h2 class="sec-title">必訪景點</h2>
+    <div class="sec-divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+  </div>
+  <div class="filter-wrap">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="shrine">神社寺廟</button>
+    <button class="filter-btn" data-filter="nature">自然景觀</button>
+    <button class="filter-btn" data-filter="history">歷史文化</button>
+  </div>
+  <div class="card-grid" id="spots-grid"></div>
+</section>
+
+<section id="food" style="background:#fff;">
+  <div class="sec-header">
+    <span class="sec-eyebrow">GOURMET</span>
+    <h2 class="sec-title">在地美食</h2>
+    <div class="sec-divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+  </div>
+  <div class="filter-wrap">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="noodle">麵食</button>
+    <button class="filter-btn" data-filter="wagashi">和菓子</button>
+    <button class="filter-btn" data-filter="local">鄉土料理</button>
+  </div>
+  <div class="card-grid" id="food-grid"></div>
+</section>
+
+<section id="map-section">
+  <span class="sec-eyebrow">ACCESS</span>
+  <h2 class="sec-title" style="font-family:'Noto Serif TC',serif;color:#f5f0e8;margin-top:.5rem;">日光交通地圖</h2>
+  <div class="map-embed">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d25833!2d139.5990!3d36.7489!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1szh-TW!2stw!4v1700000000000"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="日光地圖"></iframe>
+  </div>
+</section>
+
+<section id="tips">
+  <div class="sec-header" style="padding-bottom:0;">
+    <span class="sec-eyebrow">TRAVEL TIPS</span>
+    <h2 class="sec-title">旅遊小貼士</h2>
+    <div class="sec-divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+  </div>
+  <div class="tip-cards">
+    <div class="tip-card" data-delay="0">
+      <span class="tip-icon">&#9685;</span>
+      <div class="tip-title">最佳旅遊季節</div>
+      <p class="tip-text">春季（4–5月）賞櫻、秋季（10–11月）紅葉最為壯觀。夏季涼爽適合避暑，冬季可見雪景奇觀。</p>
+    </div>
+    <div class="tip-card" data-delay="100">
+      <span class="tip-icon">&#9680;</span>
+      <div class="tip-title">交通建議</div>
+      <p class="tip-text">從東京新宿搭乘東武日光線特急「SPACIA」約兩小時可達。建議購買「日光廣域周遊券」節省交通費用。</p>
+    </div>
+    <div class="tip-card" data-delay="200">
+      <span class="tip-icon">&#9728;</span>
+      <div class="tip-title">服裝準備</div>
+      <p class="tip-text">山區氣溫比東京低約5–8度。即使夏季也需備薄外套，秋冬需保暖衣物。參拜神社無需特別服裝規定。</p>
+    </div>
+    <div class="tip-card" data-delay="300">
+      <span class="tip-icon">&#9776;</span>
+      <div class="tip-title">參觀重點</div>
+      <p class="tip-text">東照宮、二荒山神社、輪王寺合稱「二社一寺」，可購買共通入場券節省費用。建議早晨9時前抵達。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>日光 · 奧之細道 旅遊指南</p>
+  <p>資訊參考：<a href="https://zh.wikipedia.org/wiki/%E6%97%A5%E5%85%89%E5%B8%82" target="_blank">Wikipedia</a>｜<a href="https://www.nikko-jp.org" target="_blank">日光市觀光協會</a></p>
+  <p style="margin-top:.5rem;font-size:.7rem;opacity:.4;">本頁面資訊僅供參考，實際情況以官方公告為準。</p>
+</footer>
+
+<button id="backTop" title="回到頂部">&#8679;</button>
+
+<!-- MODAL -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-content-custom">
+      <div class="position-relative">
+        <svg id="modal-svg" class="modal-svg-hero" viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg"></svg>
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div id="modal-badge" class="modal-badge"></div>
+        <p id="modal-jp" class="modal-title-jp"></p>
+        <h3 id="modal-title" class="modal-title-main"></h3>
+        <p id="modal-desc" class="modal-body-text mb-3"></p>
+        <div id="modal-info"></div>
+        <a id="modal-wiki" href="#" target="_blank" class="btn-wiki">Wikipedia 深入了解 &#8599;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── SVG ILLUSTRATIONS ────────────────────────────────────
+const illustrations = {
+
+  // 東照宮 - elaborate shrine gate
+  shrine1: `<defs><linearGradient id="s1sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87CEEB"/><stop offset="100%" stop-color="#E8D5A3"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#s1sky)"/>
+<!-- clouds --><ellipse cx="120" cy="50" rx="50" ry="20" fill="#fff" opacity=".8"/><ellipse cx="680" cy="40" rx="60" ry="22" fill="#fff" opacity=".7"/>
+<!-- trees --><rect x="30" y="160" width="14" height="100" fill="#5a3e1b"/><polygon points="37,80 10,170 64,170" fill="#2d5a27"/><polygon points="37,110 14,175 60,175" fill="#3a7a32"/>
+<rect x="740" y="160" width="14" height="100" fill="#5a3e1b"/><polygon points="747,80 720,170 774,170" fill="#2d5a27"/><polygon points="747,110 724,175 770,175" fill="#3a7a32"/>
+<!-- stone steps --><rect x="310" y="220" width="180" height="12" fill="#b0a090" rx="2"/><rect x="320" y="208" width="160" height="12" fill="#c0b0a0" rx="2"/><rect x="330" y="196" width="140" height="12" fill="#d0c0b0" rx="2"/>
+<!-- main gate (yomeimon) --><rect x="240" y="100" width="320" height="140" fill="#cc2200"/><rect x="240" y="100" width="320" height="18" fill="#b5312a"/>
+<!-- gate pillars --><rect x="255" y="118" width="22" height="122" fill="#cc3300"/><rect x="523" y="118" width="22" height="122" fill="#cc3300"/>
+<!-- gate roof --><polygon points="220,100 400,50 580,100" fill="#2d4a1a"/><polygon points="225,102 400,54 575,102" fill="#3a6020"/>
+<!-- decorative gold trim --><rect x="240" y="116" width="320" height="5" fill="#c8942a"/><rect x="240" y="230" width="320" height="5" fill="#c8942a"/>
+<!-- gate door --><rect x="340" y="155" width="50" height="85" fill="#8b1a00" rx="2"/><rect x="410" y="155" width="50" height="85" fill="#8b1a00" rx="2"/><circle cx="365" cy="198" r="5" fill="#c8942a"/><circle cx="435" cy="198" r="5" fill="#c8942a"/>
+<!-- lanterns --><rect x="283" y="130" width="3" height="20" fill="#c8942a"/><ellipse cx="284" cy="158" rx="10" ry="14" fill="#cc2200"/><rect x="513" y="130" width="3" height="20" fill="#c8942a"/><ellipse cx="514" cy="158" rx="10" ry="14" fill="#cc2200"/>
+<!-- label --><rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">日光東照宮</text>`,
+
+  // 華嚴瀑布
+  waterfall: `<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5b8fc9"/><stop offset="100%" stop-color="#8fbfe8"/></linearGradient><linearGradient id="wfall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d0eaff"/><stop offset="100%" stop-color="#7ab8e0"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#wsky)"/>
+<!-- cliff rocks --><polygon points="0,280 0,120 180,80 260,110 260,280" fill="#6b5a4e"/><polygon points="540,280 540,110 640,75 800,100 800,280" fill="#7a6858"/>
+<!-- rock detail --><polygon points="0,200 100,160 180,180 180,280 0,280" fill="#5a4a3e"/><polygon points="640,200 720,155 800,175 800,280 640,280" fill="#695848"/>
+<!-- waterfall --><rect x="310" y="60" width="70" height="180" fill="url(#wfall)" rx="4" opacity=".9"/>
+<!-- water spray -->
+<ellipse cx="345" cy="245" rx="90" ry="22" fill="#b8ddf5" opacity=".7"/>
+<ellipse cx="345" cy="255" rx="60" ry="14" fill="#d0ecff" opacity=".6"/>
+<!-- foam streaks -->
+<line x1="325" y1="70" x2="320" y2="230" stroke="#e8f5ff" stroke-width="3" opacity=".6"/>
+<line x1="345" y1="65" x2="345" y2="235" stroke="#fff" stroke-width="4" opacity=".7"/>
+<line x1="365" y1="70" x2="368" y2="228" stroke="#e8f5ff" stroke-width="3" opacity=".6"/>
+<!-- trees on cliff --><rect x="60" y="100" width="10" height="50" fill="#5a3e1b"/><polygon points="65,55 42,105 88,105" fill="#2d5a27"/><polygon points="65,75 44,108 86,108" fill="#3a7a32"/>
+<rect x="700" y="90" width="10" height="55" fill="#5a3e1b"/><polygon points="705,45 682,96 728,96" fill="#2d5a27"/>
+<!-- mist --><ellipse cx="345" cy="240" rx="120" ry="30" fill="#e8f4ff" opacity=".4"/>
+<!-- observation platform --><rect x="280" y="250" width="50" height="15" fill="#8b7355" rx="2"/><rect x="275" y="245" width="60" height="8" fill="#a08060" rx="1"/>
+<rect x="330" y="250" width="50" height="15" fill="#8b7355" rx="2"/><rect x="325" y="245" width="60" height="8" fill="#a08060" rx="1"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">華嚴瀑布</text>`,
+
+  // 輪王寺
+  temple: `<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8dff0"/><stop offset="100%" stop-color="#e8d8c0"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#tsky)"/>
+<!-- cherry blossom trees --><rect x="80" y="160" width="12" height="100" fill="#8b5e3c"/><circle cx="86" cy="148" r="35" fill="#f7b8c8" opacity=".9"/><circle cx="70" cy="155" r="25" fill="#f9c8d5" opacity=".8"/><circle cx="102" cy="152" r="28" fill="#f5a8be" opacity=".8"/>
+<rect x="660" y="160" width="12" height="100" fill="#8b5e3c"/><circle cx="666" cy="148" r="35" fill="#f7b8c8" opacity=".9"/><circle cx="650" cy="155" r="25" fill="#f9c8d5" opacity=".8"/><circle cx="682" cy="152" r="28" fill="#f5a8be" opacity=".8"/>
+<!-- petals falling --><ellipse cx="200" cy="120" rx="5" ry="3" fill="#f9c8d5" opacity=".7" transform="rotate(-20,200,120)"/>
+<ellipse cx="320" cy="90" rx="4" ry="2.5" fill="#f7b8c8" opacity=".6" transform="rotate(15,320,90)"/>
+<ellipse cx="550" cy="110" rx="5" ry="3" fill="#f9c8d5" opacity=".7" transform="rotate(-10,550,110)"/>
+<!-- main hall --><rect x="180" y="130" width="440" height="120" fill="#c8380a"/><rect x="180" y="130" width="440" height="20" fill="#b02010"/>
+<!-- roof --><polygon points="150,130 400,60 650,130" fill="#2a3a1a"/><polygon points="155,132 400,63 645,132" fill="#3a5020"/>
+<polygon points="165,130 400,70 635,130" fill="#2a3a1a" opacity=".3"/>
+<!-- secondary roof curve eave --><path d="M150,132 Q400,118 650,132" stroke="#c8942a" stroke-width="3" fill="none"/>
+<!-- columns --><rect x="205" y="150" width="16" height="100" fill="#a03010"/><rect x="280" y="150" width="16" height="100" fill="#a03010"/><rect x="355" y="150" width="16" height="100" fill="#a03010"/><rect x="430" y="150" width="16" height="100" fill="#a03010"/><rect x="505" y="150" width="16" height="100" fill="#a03010"/><rect x="578" y="150" width="16" height="100" fill="#a03010"/>
+<!-- doors --><rect x="356" y="170" width="44" height="80" fill="#7a1a00" rx="1"/><rect x="356" y="170" width="20" height="80" fill="#8b1a00" rx="1"/>
+<!-- gold trim --><rect x="180" y="148" width="440" height="4" fill="#c8942a"/><rect x="180" y="245" width="440" height="4" fill="#c8942a"/>
+<!-- lanterns --><rect x="308" y="152" width="3" height="14" fill="#c8942a"/><ellipse cx="310" cy="172" rx="9" ry="12" fill="#cc2200"/><rect x="488" y="152" width="3" height="14" fill="#c8942a"/><ellipse cx="490" cy="172" rx="9" ry="12" fill="#cc2200"/>
+<!-- stone path --><ellipse cx="400" cy="265" rx="160" ry="10" fill="#b0a090" opacity=".6"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">輪王寺</text>`,
+
+  // 中禪寺湖
+  lake: `<defs><linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a8fc8"/><stop offset="60%" stop-color="#7ab4d8"/><stop offset="100%" stop-color="#a0d0e8"/></linearGradient><linearGradient id="llake" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a8abf"/><stop offset="100%" stop-color="#1a5a8a"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#lsky)"/>
+<!-- mountains --><polygon points="0,280 0,130 120,60 240,110 300,80 420,30 540,90 650,50 800,100 800,280" fill="#2a4a2a"/>
+<polygon points="0,280 0,160 100,120 200,150 320,100 450,140 580,110 700,140 800,120 800,280" fill="#3a6030"/>
+<!-- autumn foliage on mountains -->
+<circle cx="100" cy="130" r="18" fill="#e05a20" opacity=".8"/>
+<circle cx="180" cy="140" r="15" fill="#c84010" opacity=".7"/>
+<circle cx="620" cy="125" r="20" fill="#d06820" opacity=".8"/>
+<circle cx="700" cy="132" r="16" fill="#e07830" opacity=".7"/>
+<circle cx="350" cy="115" r="22" fill="#c85818" opacity=".75"/>
+<!-- lake --><rect x="0" y="200" width="800" height="80" fill="url(#llake)"/>
+<!-- lake reflections --><line x1="0" y1="215" x2="800" y2="215" stroke="#5aaad0" stroke-width="1.5" opacity=".4"/>
+<line x1="0" y1="228" x2="800" y2="228" stroke="#4a9ac0" stroke-width="1" opacity=".3"/>
+<line x1="0" y1="240" x2="800" y2="240" stroke="#5aaad0" stroke-width="1.5" opacity=".35"/>
+<!-- mountain reflection in lake -->
+<polygon points="0,280 0,210 120,240 240,220 300,235 420,210 540,225 650,215 800,225 800,280" fill="#1a4a6a" opacity=".5"/>
+<!-- foliage reflection (orange blobs) -->
+<ellipse cx="100" cy="220" rx="15" ry="8" fill="#c84820" opacity=".35"/>
+<ellipse cx="620" cy="218" rx="18" ry="7" fill="#c05010" opacity=".3"/>
+-- boat --><path d="M330,200 Q400,192 470,200 L460,208 Q400,200 340,208 Z" fill="#f5e6c8"/><rect x="395" y="185" width="3" height="18" fill="#8b5e3c"/><polygon points="398,185 398,195 420,190" fill="#cc2200" opacity=".8"/>
+-- shore trees --><rect x="40" y="170" width="10" height="50" fill="#5a3e1b"/><circle cx="45" cy="158" r="18" fill="#d06820" opacity=".9"/>
+<rect x="720" y="175" width="10" height="45" fill="#5a3e1b"/><circle cx="725" cy="163" r="16" fill="#e07030" opacity=".9"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">中禪寺湖</text>`,
+
+  // 二荒山神社（神橋）
+  shrine2: `<defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87CEEB"/><stop offset="100%" stop-color="#c8e8f8"/></linearGradient><linearGradient id="briver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a9abf"/><stop offset="100%" stop-color="#2a7a9f"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#bsky)"/>
+<!-- forest background --><rect x="0" y="100" width="800" height="180" fill="#2a5a20"/>
+<!-- trees layers --><polygon points="0,280 0,120 80,70 160,100 240,75 320,110 400,65 480,105 560,80 640,110 720,70 800,100 800,280" fill="#1a4010"/>
+<polygon points="0,280 0,150 60,130 140,145 220,125 320,150 420,130 520,148 620,128 720,145 800,130 800,280" fill="#245a1a"/>
+<!-- river gorge --><polygon points="160,280 200,200 240,215 800,215 800,280" fill="url(#briver)"/>
+<polygon points="160,280 160,215 800,215 800,280" fill="url(#briver)"/>
+<!-- water ripples --><path d="M200,235 Q300,228 400,235 Q500,242 600,235" stroke="#6ab8d8" stroke-width="1.5" fill="none" opacity=".6"/>
+<path d="M220,250 Q320,243 420,250 Q520,257 620,250" stroke="#6ab8d8" stroke-width="1.5" fill="none" opacity=".5"/>
+<!-- SACRED RED BRIDGE (shinkyo) --><path d="M200,215 Q400,165 600,215" stroke="#b5312a" stroke-width="18" fill="none" stroke-linecap="round"/>
+<path d="M200,215 Q400,163 600,215" stroke="#c8402a" stroke-width="8" fill="none" stroke-linecap="round"/>
+<!-- bridge railings --><path d="M215,212 Q400,163 585,212" stroke="#c8942a" stroke-width="4" fill="none"/>
+<path d="M215,218 Q400,170 585,218" stroke="#c8942a" stroke-width="3" fill="none"/>
+<!-- bridge posts --><line x1="270" y1="190" x2="270" y2="214" stroke="#c8942a" stroke-width="3"/><line x1="330" y1="177" x2="330" y2="210" stroke="#c8942a" stroke-width="3"/><line x1="400" y1="169" x2="400" y2="207" stroke="#c8942a" stroke-width="3"/><line x1="470" y1="177" x2="470" y2="210" stroke="#c8942a" stroke-width="3"/><line x1="530" y1="190" x2="530" y2="214" stroke="#c8942a" stroke-width="3"/>
+<!-- bridge abutments --><rect x="185" y="208" width="28" height="30" fill="#b0a090" rx="2"/><rect x="587" y="208" width="28" height="30" fill="#b0a090" rx="2"/>
+<!-- torii at bridge start --><rect x="200" y="170" width="8" height="60" fill="#b5312a"/><rect x="215" y="170" width="8" height="60" fill="#b5312a"/><rect x="195" y="172" width="38" height="8" fill="#cc2200" rx="2"/><rect x="198" y="183" width="32" height="5" fill="#b5312a" rx="1"/>
+<!-- cedar trees --><rect x="620" y="160" width="10" height="80" fill="#5a3e1b"/><polygon points="625,120 600,165 650,165" fill="#1a4010"/><polygon points="625,140 602,168 648,168" fill="#245a1a"/>
+<rect x="655" y="165" width="10" height="75" fill="#5a3e1b"/><polygon points="660,125 635,170 685,170" fill="#1a4010"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">二荒山神社・神橋</text>`,
+
+  // 杉並木
+  cedar: `<defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a7a9a"/><stop offset="100%" stop-color="#8abac8"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#csky)"/>
+<!-- canopy of cedars forming tunnel --><polygon points="0,280 0,0 60,0 60,40 20,60 20,280" fill="#1a3010"/><polygon points="80,280 80,0 140,0 140,50 100,70 100,280" fill="#1e3814"/>
+<polygon points="160,280 160,0 220,0 220,45 180,65 180,280" fill="#1a3010"/>
+<polygon points="240,280 240,0 300,0 300,40 260,60 260,280" fill="#1e3814"/>
+<polygon points="320,280 320,0 380,0 380,45 340,65 340,280" fill="#1a3010"/>
+<!-- right side --><polygon points="800,280 800,0 740,0 740,40 780,60 780,280" fill="#1a3010"/><polygon points="720,280 720,0 660,0 660,50 700,70 700,280" fill="#1e3814"/>
+<polygon points="640,280 640,0 580,0 580,45 620,65 620,280" fill="#1a3010"/>
+<polygon points="560,280 560,0 500,0 500,40 540,60 540,280" fill="#1e3814"/>
+<polygon points="480,280 480,0 420,0 420,45 460,65 460,280" fill="#1a3010"/>
+<!-- tree trunks --><rect x="25" y="0" width="20" height="280" fill="#3a2a18"/><rect x="105" y="0" width="20" height="280" fill="#3a2a18"/>
+<rect x="185" y="0" width="20" height="280" fill="#3a2a18"/><rect x="265" y="0" width="20" height="280" fill="#3a2a18"/>
+<rect x="345" y="0" width="20" height="280" fill="#3a2a18"/>
+<rect x="755" y="0" width="20" height="280" fill="#3a2a18"/><rect x="675" y="0" width="20" height="280" fill="#3a2a18"/>
+<rect x="595" y="0" width="20" height="280" fill="#3a2a18"/><rect x="515" y="0" width="20" height="280" fill="#3a2a18"/>
+<rect x="435" y="0" width="20" height="280" fill="#3a2a18"/>
+<!-- stone road path in center --><polygon points="350,280 380,180 420,180 450,280" fill="#8a7a6a" opacity=".8"/>
+<polygon points="340,280 375,170 425,170 460,280" fill="#9a8a7a" opacity=".5"/>
+<!-- light rays through canopy --><polygon points="400,0 360,280 440,280" fill="#c8e8a8" opacity=".08"/>
+<polygon points="380,0 350,280 410,280" fill="#c8e8a8" opacity=".05"/>
+<polygon points="420,0 390,280 450,280" fill="#c8e8a8" opacity=".05"/>
+<!-- moss and ferns at base --><ellipse cx="75" cy="268" rx="30" ry="10" fill="#2a5a20" opacity=".8"/>
+<ellipse cx="200" cy="270" rx="25" ry="8" fill="#2a5a20" opacity=".7"/>
+<ellipse cx="600" cy="268" rx="28" ry="9" fill="#2a5a20" opacity=".8"/>
+<ellipse cx="720" cy="270" rx="24" ry="8" fill="#2a5a20" opacity=".7"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.65)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">日光杉並木街道</text>`,
+
+  // 湯葉蕎麥麵
+  soba: `<defs><linearGradient id="fsky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5e8c8"/><stop offset="100%" stop-color="#e8d5a0"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#fsky1)"/>
+<!-- tatami mat pattern --><rect x="0" y="0" width="800" height="280" fill="#d4c898"/>
+<rect x="20" y="20" width="360" height="240" fill="#c8bc88" rx="4" opacity=".5"/>
+<rect x="420" y="20" width="360" height="240" fill="#c8bc88" rx="4" opacity=".5"/>
+<!-- wooden tray --><rect x="220" y="80" width="360" height="160" fill="#7a5a3a" rx="8"/>
+<rect x="228" y="88" width="344" height="144" fill="#8b6a48" rx="6"/>
+<!-- soba bowl --><ellipse cx="400" cy="175" rx="100" ry="35" fill="#3a2a1a"/><ellipse cx="400" cy="168" rx="98" ry="32" fill="#2a1a0a"/><ellipse cx="400" cy="162" rx="92" ry="28" fill="#1a0a00"/>
+<!-- broth --><ellipse cx="400" cy="162" rx="88" ry="25" fill="#c8780a" opacity=".9"/>
+<!-- soba noodles --><path d="M340,158 Q370,148 400,155 Q430,162 460,152" stroke="#5a3a18" stroke-width="3" fill="none"/>
+<path d="M335,165 Q365,155 395,162 Q425,169 455,159" stroke="#4a2a10" stroke-width="2.5" fill="none"/>
+<path d="M345,170 Q375,162 405,168 Q435,174 462,165" stroke="#5a3a18" stroke-width="2" fill="none"/>
+<!-- yuba (tofu skin) --><path d="M360,150 Q400,143 440,150" stroke="#f0d890" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+<!-- green onion --><ellipse cx="375" cy="148" rx="12" ry="4" fill="#3a8a3a" opacity=".9"/><ellipse cx="395" cy="146" rx="8" ry="3" fill="#4a9a4a" opacity=".8"/>
+-- wasabi --><circle cx="440" cy="150" r="8" fill="#4a8a3a" opacity=".9"/>
+-- chopsticks --><rect x="240" y="100" width="5" height="120" fill="#c8a068" rx="2" transform="rotate(-8,265,160)"/><rect x="252" y="100" width="5" height="120" fill="#c8a068" rx="2" transform="rotate(-5,270,160)"/>
+-- cup of tea --><rect x="530" y="130" width="50" height="70" fill="#5a3a1a" rx="4"/><rect x="535" y="135" width="40" height="60" fill="#8a6a3a" rx="3"/><ellipse cx="555" cy="138" rx="20" ry="5" fill="#c8b060" opacity=".8"/>
+<!-- steam --><path d="M548,128 Q544,118 548,108" stroke="#c8b898" stroke-width="2" fill="none" opacity=".6"/>
+<path d="M555,125 Q551,115 555,105" stroke="#c8b898" stroke-width="2" fill="none" opacity=".5"/>
+<path d="M562,128 Q558,118 562,108" stroke="#c8b898" stroke-width="2" fill="none" opacity=".6"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">湯葉蕎麥麵</text>`,
+
+  // 日光羊羹
+  yokan: `<defs><linearGradient id="yky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8d5c0"/><stop offset="100%" stop-color="#d4c0a8"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#yky)"/>
+<!-- wood counter --><rect x="0" y="140" width="800" height="140" fill="#8b6a3a"/>
+<rect x="0" y="140" width="800" height="8" fill="#a07a4a"/>
+<!-- decorative noren (curtain) --><rect x="0" y="0" width="800" height="60" fill="#1a1a6a"/>
+<rect x="20" y="0" width="120" height="80" fill="#1e1e7a" rx="0 0 8 8"/>
+<rect x="160" y="0" width="120" height="80" fill="#1e1e7a" rx="0 0 8 8"/>
+<rect x="300" y="0" width="120" height="80" fill="#1e1e7a" rx="0 0 8 8"/>
+<rect x="440" y="0" width="120" height="80" fill="#1e1e7a" rx="0 0 8 8"/>
+<rect x="580" y="0" width="120" height="80" fill="#1e1e7a" rx="0 0 8 8"/>
+<rect x="720" y="0" width="80" height="80" fill="#1e1e7a" rx="0 0 8 8"/>
+<!-- noren text/pattern --><text x="80" y="52" text-anchor="middle" fill="#c8942a" font-size="22" font-family="serif">羊</text>
+<text x="220" y="52" text-anchor="middle" fill="#c8942a" font-size="22" font-family="serif">羹</text>
+<text x="360" y="52" text-anchor="middle" fill="#c8942a" font-size="22" font-family="serif">日</text>
+<text x="500" y="52" text-anchor="middle" fill="#c8942a" font-size="22" font-family="serif">光</text>
+<!-- white plate --><ellipse cx="400" cy="162" rx="180" ry="32" fill="#f5f0e8"/>
+<ellipse cx="400" cy="158" rx="175" ry="28" fill="#fff"/>
+<!-- yokan pieces --><rect x="290" y="128" width="60" height="32" fill="#6a0a50" rx="3"/>
+<rect x="362" y="125" width="60" height="35" fill="#7a1060" rx="3"/>
+<rect x="434" y="128" width="60" height="32" fill="#6a0a50" rx="3"/>
+<!-- yokan highlight --><rect x="295" y="130" width="50" height="6" fill="#8a2068" rx="2" opacity=".5"/>
+<rect x="367" y="127" width="50" height="6" fill="#8a2068" rx="2" opacity=".5"/>
+<rect x="439" y="130" width="50" height="6" fill="#8a2068" rx="2" opacity=".5"/>
+<!-- decorative gold leaf --><circle cx="320" cy="140" r="5" fill="#c8942a" opacity=".8"/>
+<circle cx="392" cy="138" r="5" fill="#c8942a" opacity=".8"/>
+<circle cx="464" cy="140" r="5" fill="#c8942a" opacity=".8"/>
+<!-- matcha tea cup --><rect x="560" y="130" width="55" height="50" fill="#3a5a3a" rx="25 25 5 5"/>
+<ellipse cx="587" cy="133" rx="27" ry="8" fill="#4a7a4a"/>
+<ellipse cx="587" cy="132" rx="22" ry="5" fill="#6a9a5a"/>
+-- handle --><path d="M615,148 Q630,148 630,160 Q630,172 615,172" stroke="#3a5a3a" stroke-width="4" fill="none"/>
+-- steam --><path d="M580,122 Q576,112 580,102" stroke="#d0d8c0" stroke-width="2" fill="none" opacity=".5"/>
+<path d="M588,120 Q584,110 588,100" stroke="#d0d8c0" stroke-width="2" fill="none" opacity=".4"/>
+<!-- packaging box --><rect x="130" y="110" width="100" height="80" fill="#c8942a" rx="3"/>
+<rect x="135" y="115" width="90" height="70" fill="#b07818" rx="2"/>
+<text x="180" y="158" text-anchor="middle" fill="#f5e6c8" font-size="14" font-family="serif">羊羹</text>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">日光羊羹</text>`,
+
+  // 懷石料理
+  kaiseki: `<defs><linearGradient id="kbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1208"/><stop offset="100%" stop-color="#2a1e10"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#kbg)"/>
+<!-- bamboo mat --><rect x="0" y="80" width="800" height="200" fill="#3a2a10"/>
+<!-- bamboo lines --><line x1="0" y1="90" x2="800" y2="90" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="102" x2="800" y2="102" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="114" x2="800" y2="114" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="126" x2="800" y2="126" stroke="#4a3820" stroke-width="1"/>
+<line x1="0" y1="138" x2="800" y2="138" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="150" x2="800" y2="150" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="162" x2="800" y2="162" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="174" x2="800" y2="174" stroke="#4a3820" stroke-width="1"/>
+<line x1="0" y1="186" x2="800" y2="186" stroke="#4a3820" stroke-width="1"/><line x1="0" y1="198" x2="800" y2="198" stroke="#4a3820" stroke-width="1"/>
+<!-- large black lacquer tray --><rect x="100" y="95" width="600" height="170" fill="#1a1208" rx="6"/><rect x="106" y="101" width="588" height="158" fill="#201808" rx="4"/>
+<!-- bowl 1: miso soup --><ellipse cx="200" cy="188" rx="55" ry="18" fill="#2a1a08"/><ellipse cx="200" cy="181" rx="52" ry="16" fill="#1a0a00"/><ellipse cx="200" cy="175" rx="48" ry="13" fill="#8a5a20" opacity=".9"/>
+<!-- lid --><ellipse cx="200" cy="171" rx="50" ry="15" fill="#c8942a" opacity=".3"/>
+<ellipse cx="200" cy="169" rx="48" ry="8" fill="#b07818" opacity=".7"/>
+<circle cx="200" cy="164" r="6" fill="#c8942a"/>
+<!-- bowl 2: rice --><ellipse cx="400" cy="185" rx="55" ry="17" fill="#e8d8b0"/>
+<ellipse cx="400" cy="176" rx="52" ry="14" fill="#f5f0e0"/><ellipse cx="400" cy="172" rx="46" ry="10" fill="#fff9f0"/>
+<!-- sesame seeds --><circle cx="392" cy="170" r="2" fill="#8a7040" opacity=".8"/><circle cx="400" cy="168" r="2" fill="#8a7040" opacity=".8"/><circle cx="408" cy="170" r="2" fill="#8a7040" opacity=".8"/>
+<!-- plate 3: yuba & vegetables --><ellipse cx="600" cy="184" rx="65" ry="20" fill="#d8c8a0"/>
+<ellipse cx="600" cy="176" rx="60" ry="16" fill="#e8d8b0"/>
+<!-- food on plate --><path d="M565,172 Q600,162 635,172" stroke="#f0e890" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+<rect x="570" y="170" width="15" height="8" fill="#8a3a20" rx="1"/>
+<ellipse cx="612" cy="170" rx="12" ry="6" fill="#3a8a3a" opacity=".9"/>
+<circle cx="595" cy="168" r="6" fill="#e8a050" opacity=".9"/>
+<!-- pickles plate (small) --><ellipse cx="310" cy="186" rx="38" ry="12" fill="#d8c8a0"/>
+<ellipse cx="310" cy="180" rx="34" ry="10" fill="#e8d8b0"/>
+<ellipse cx="300" cy="178" rx="10" ry="6" fill="#d04020" opacity=".8"/>
+<ellipse cx="320" cy="177" rx="9" ry="5" fill="#b05838" opacity=".8"/>
+<!-- chopsticks rest --><rect x="145" y="202" width="110" height="8" fill="#c8942a" rx="4"/>
+<!-- chopsticks --><rect x="148" y="196" width="4" height="50" fill="#c8a068" rx="2" transform="rotate(3,150,220)"/><rect x="158" y="196" width="4" height="50" fill="#c8a068" rx="2" transform="rotate(3,160,220)"/>
+<!-- flower garnish --><circle cx="400" cy="130" r="12" fill="#f08090" opacity=".9"/><circle cx="390" cy="122" r="8" fill="#e06878" opacity=".8"/><circle cx="410" cy="122" r="8" fill="#f08090" opacity=".8"/><circle cx="400" cy="142" r="5" fill="#f5d8b0"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.7)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">湯葉懷石料理</text>`,
+
+  // 醬油拉麵
+  ramen: `<defs><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a1808"/><stop offset="100%" stop-color="#1a1008"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#rbg)"/>
+<!-- red lanterns background --><ellipse cx="150" cy="60" rx="35" ry="45" fill="#cc1800" opacity=".7"/><rect x="147" y="15" width="6" height="18" fill="#c8942a"/>
+<ellipse cx="650" cy="70" rx="30" ry="40" fill="#cc1800" opacity=".65"/><rect x="647" y="30" width="6" height="18" fill="#c8942a"/>
+<ellipse cx="400" cy="45" rx="28" ry="38" fill="#cc1800" opacity=".5"/><rect x="397" y="7" width="6" height="15" fill="#c8942a"/>
+<!-- kanji on lanterns --><text x="150" y="68" text-anchor="middle" fill="#f5e6c8" font-size="18" font-family="serif">拉</text>
+<text x="650" y="77" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif">麵</text>
+<!-- ramen bowl outer --><ellipse cx="400" cy="200" rx="180" ry="55" fill="#2a1a08"/>
+<ellipse cx="400" cy="188" rx="176" ry="50" fill="#1a0a00"/>
+<!-- soup surface --><ellipse cx="400" cy="180" rx="168" ry="44" fill="#8a4010" opacity=".95"/>
+<ellipse cx="400" cy="178" rx="160" ry="40" fill="#a04818"/>
+<!-- oil sheen --><ellipse cx="380" cy="170" rx="40" ry="20" fill="#c06020" opacity=".3"/>
+<ellipse cx="430" cy="182" rx="30" ry="15" fill="#c8680a" opacity=".25"/>
+<!-- noodles --><path d="M300,175 Q340,165 380,172 Q420,179 460,170 Q500,161 530,168" stroke="#f0e0a0" stroke-width="4" fill="none" opacity=".9"/>
+<path d="M295,185 Q335,175 375,182 Q415,189 455,180 Q495,171 525,178" stroke="#e8d890" stroke-width="3.5" fill="none" opacity=".8"/>
+<path d="M308,193 Q348,185 388,191 Q428,197 465,188 Q502,179 532,185" stroke="#f0e0a0" stroke-width="3" fill="none" opacity=".7"/>
+<!-- chashu pork --><ellipse cx="350" cy="168" rx="40" ry="18" fill="#8a3010"/><ellipse cx="350" cy="165" rx="37" ry="15" fill="#c05020"/><ellipse cx="350" cy="163" rx="32" ry="11" fill="#e8703a"/>
+<path d="M325,163 Q350,157 375,163" stroke="#c05020" stroke-width="3" fill="none" opacity=".5"/>
+<!-- soft boiled egg --><ellipse cx="455" cy="162" rx="28" ry="22" fill="#f0e060"/><ellipse cx="455" cy="160" rx="24" ry="18" fill="#f5e870"/><circle cx="455" cy="158" r="14" fill="#e8820a" opacity=".9"/>
+<!-- nori seaweed --><rect x="490" y="150" width="20" height="35" fill="#1a2a18" rx="2" transform="rotate(-5,500,168)"/>
+<rect x="492" y="152" width="16" height="31" fill="#243022" rx="1" transform="rotate(-5,500,168)"/>
+<!-- menma (bamboo shoots) --><rect x="310" y="172" width="8" height="18" fill="#c8a840" rx="2" transform="rotate(10,314,181)"/>
+<rect x="322" y="170" width="8" height="16" fill="#c8a840" rx="2" transform="rotate(5,326,178)"/>
+<!-- green onion --><ellipse cx="420" cy="160" rx="16" ry="5" fill="#3a8a3a" opacity=".9"/><ellipse cx="435" cy="158" rx="12" ry="4" fill="#4a9a4a" opacity=".8"/>
+<!-- steam rising --><path d="M360,128 Q354,115 360,102" stroke="#c8b090" stroke-width="2.5" fill="none" opacity=".5"/>
+<path d="M400,122 Q394,109 400,96" stroke="#c8b090" stroke-width="2.5" fill="none" opacity=".45"/>
+<path d="M440,125 Q434,112 440,99" stroke="#c8b090" stroke-width="2.5" fill="none" opacity=".5"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.7)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">日光醬油拉麵</text>`,
+
+  // 力餅
+  mochi: `<defs><linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5e8d0"/><stop offset="100%" stop-color="#e8d5b8"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#mbg)"/>
+<!-- store interior hint --><rect x="0" y="0" width="800" height="70" fill="#5a3a1a"/>
+<rect x="0" y="68" width="800" height="6" fill="#8b6a3a"/>
+<!-- store sign --><rect x="280" y="10" width="240" height="50" fill="#1a1a6a" rx="4"/>
+<text x="400" y="44" text-anchor="middle" fill="#c8942a" font-size="20" font-family="serif" letter-spacing="6">力 餅</text>
+<!-- bamboo tray --><rect x="150" y="100" width="500" height="130" fill="#a07838" rx="6"/>
+<rect x="158" y="108" width="484" height="114" fill="#c8a058" rx="4"/>
+<!-- leaves (kashiwa) --><ellipse cx="230" cy="150" rx="45" ry="28" fill="#3a6a20" opacity=".85" transform="rotate(-10,230,150)"/>
+<path d="M185,150 Q230,128 275,150" stroke="#2a5a18" stroke-width="2" fill="none"/>
+<path d="M195,148 Q230,132 265,148" stroke="#2a5a18" stroke-width="1.5" fill="none"/>
+<path d="M205,150 Q230,136 255,150" stroke="#2a5a18" stroke-width="1" fill="none"/>
+<!-- mochi pieces on leaf --><ellipse cx="240" cy="143" rx="30" ry="20" fill="#f5f0e0" opacity=".95"/>
+<ellipse cx="240" cy="140" rx="27" ry="17" fill="#fff8f0"/>
+<!-- red bean inside visible --><ellipse cx="240" cy="140" rx="18" ry="10" fill="#8a2040" opacity=".4"/>
+<!-- second mochi set --><ellipse cx="450" cy="155" rx="45" ry="28" fill="#3a6a20" opacity=".85" transform="rotate(8,450,155)"/>
+<path d="M405,155 Q450,133 495,155" stroke="#2a5a18" stroke-width="2" fill="none"/>
+<ellipse cx="445" cy="148" rx="28" ry="18" fill="#f5f0e0" opacity=".95"/>
+<ellipse cx="445" cy="145" rx="25" ry="15" fill="#fff8f0"/>
+<ellipse cx="445" cy="145" rx="16" ry="9" fill="#8a2040" opacity=".4"/>
+<!-- third mochi --><ellipse cx="560" cy="145" rx="28" ry="19" fill="#f5f0e0" opacity=".95"/>
+<ellipse cx="560" cy="142" rx="25" ry="16" fill="#fff8f0"/>
+<ellipse cx="560" cy="142" rx="16" ry="8" fill="#8a2040" opacity=".4"/>
+<!-- kinako powder (soybean) --><ellipse cx="330" cy="165" rx="55" ry="12" fill="#e0b868" opacity=".6"/>
+<!-- powder dusting effect --><circle cx="350" cy="158" r="3" fill="#e0b060" opacity=".5"/>
+<circle cx="340" cy="162" r="2" fill="#e0b060" opacity=".5"/>
+<circle cx="360" cy="160" r="2.5" fill="#e0b060" opacity=".5"/>
+-- wooden pick --><rect x="225" y="125" width="3" height="38" fill="#c8a068" rx="1" transform="rotate(-15,227,144)"/>
+<!-- matcha cup --><rect x="630" y="110" width="60" height="80" fill="#2a4a2a" rx="30 30 6 6"/>
+<ellipse cx="660" cy="115" rx="30" ry="9" fill="#3a6a3a"/>
+<ellipse cx="660" cy="113" rx="24" ry="6" fill="#5a8a4a"/>
+<path d="M690,138 Q708,138 708,152 Q708,166 690,166" stroke="#2a4a2a" stroke-width="5" fill="none"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">日光力餅</text>`,
+
+  // 溫泉蛋定食
+  onsen: `<defs><linearGradient id="obg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8f0d8"/><stop offset="100%" stop-color="#d8e0c8"/></linearGradient></defs>
+<rect width="800" height="280" fill="url(#obg)"/>
+<!-- window with mountain view --><rect x="0" y="0" width="800" height="100" fill="#5a88b8"/><rect x="0" y="0" width="800" height="8" fill="#3a2a18"/>
+<!-- mountain silhouette through window --><polygon points="0,100 100,30 200,70 350,20 500,65 650,25 800,60 800,100" fill="#2a4a2a"/>
+<polygon points="0,100 50,60 150,75 300,45 450,72 600,50 750,68 800,62 800,100" fill="#3a6030"/>
+<!-- window frame --><rect x="0" y="0" width="8" height="100" fill="#3a2a18"/><rect x="792" y="0" width="8" height="100" fill="#3a2a18"/>
+<rect x="395" y="0" width="10" height="100" fill="#3a2a18"/>
+<!-- table top --><rect x="0" y="100" width="800" height="180" fill="#c8a870"/>
+<rect x="0" y="100" width="800" height="6" fill="#b89860"/>
+-- wood grain --><path d="M0,120 Q200,118 400,122 Q600,126 800,120" stroke="#a08850" stroke-width="1" fill="none" opacity=".5"/>
+<path d="M0,145 Q250,141 500,148 Q700,153 800,147" stroke="#a08850" stroke-width="1" fill="none" opacity=".4"/>
+<!-- main tray --><rect x="120" y="115" width="560" height="155" fill="#5a3a18" rx="5"/>
+<rect x="128" y="123" width="544" height="139" fill="#7a5030" rx="3"/>
+<!-- rice bowl --><ellipse cx="240" cy="207" rx="62" ry="20" fill="#d8c890"/>
+<ellipse cx="240" cy="196" rx="58" ry="17" fill="#e8d8a0"/>
+<ellipse cx="240" cy="188" rx="54" ry="14" fill="#f5f0e0"/>
+<!-- rice grains --><circle cx="228" cy="185" r="3" fill="#fff" opacity=".8"/><circle cx="238" cy="183" r="3" fill="#fff" opacity=".8"/><circle cx="248" cy="185" r="3" fill="#fff" opacity=".8"/><circle cx="233" cy="189" r="3" fill="#fff" opacity=".7"/><circle cx="243" cy="188" r="3" fill="#fff" opacity=".7"/>
+<!-- onsen egg plate --><ellipse cx="420" cy="200" rx="70" ry="22" fill="#f5e8c8"/>
+<ellipse cx="420" cy="190" rx="65" ry="18" fill="#fff8f0"/>
+-- egg --><ellipse cx="420" cy="182" rx="38" ry="28" fill="#f8f0d8"/>
+<ellipse cx="420" cy="180" rx="34" ry="24" fill="#fff5e0"/>
+<!-- yolk --><circle cx="420" cy="178" r="16" fill="#f0a820" opacity=".9"/><circle cx="416" cy="174" r="5" fill="#f8d060" opacity=".7"/>
+<!-- soy sauce drizzle --><path d="M400,172 Q420,182 440,172" stroke="#5a2000" stroke-width="2" fill="none" opacity=".7"/>
+<!-- small fish dish --><ellipse cx="580" cy="198" rx="60" ry="18" fill="#f5e8c8"/>
+<ellipse cx="580" cy="190" rx="55" ry="14" fill="#fff8f0"/>
+<!-- grilled fish --><path d="M535,188 Q580,178 625,188" stroke="#c86820" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M535,188 Q580,180 625,188" stroke="#e08040" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+<!-- grill marks --><path d="M548,185 Q552,182 556,185" stroke="#5a2000" stroke-width="2" fill="none"/>
+<path d="M566,183 Q570,180 574,183" stroke="#5a2000" stroke-width="2" fill="none"/>
+-- pickles dish (small) --><ellipse cx="320" cy="195" rx="38" ry="12" fill="#f5e8c8"/>
+<ellipse cx="320" cy="189" rx="34" ry="10" fill="#fff8f0"/>
+<ellipse cx="308" cy="187" rx="10" ry="6" fill="#d04828" opacity=".8"/>
+<ellipse cx="330" cy="186" rx="8" ry="5" fill="#f0c840" opacity=".8"/>
+-- miso soup --><rect x="150" y="162" width="52" height="55" fill="#3a2008" rx="3"/><rect x="155" y="167" width="42" height="46" fill="#1a0a00" rx="2"/><ellipse cx="176" cy="170" rx="21" ry="6" fill="#8a4010" opacity=".8"/>
+<path d="M168,158 Q164,150 168,142" stroke="#c8b090" stroke-width="2" fill="none" opacity=".5"/>
+<path d="M176,155 Q172,147 176,139" stroke="#c8b090" stroke-width="2" fill="none" opacity=".4"/>
+-- chopsticks --><rect x="140" y="215" width="4" height="55" fill="#c8a068" rx="2" transform="rotate(5,142,242)"/>
+<rect x="150" y="215" width="4" height="55" fill="#c8a068" rx="2" transform="rotate(5,152,242)"/>
+<rect x="0" y="245" width="800" height="35" fill="rgba(26,18,8,.55)"/><text x="400" y="268" text-anchor="middle" fill="#f5e6c8" font-size="16" font-family="serif" letter-spacing="4">溫泉蛋定食</text>`
+};
+
+// ── DATA ─────────────────────────────────────────────────
+const spots = [
+  { id:1, category:'shrine', badge:'神社', jp:'Nikkō Tōshō-gū', title:'日光東照宮', svgKey:'shrine1',
+    desc:'供奉德川家康的靈廟，建於1617年，以繁複絢麗的雕刻聞名於世。「眠貓」與「三猿」是最具代表性的雕刻，每年吸引數百萬遊客朝聖。',
+    hours:'8:00–17:00（冬季至16:00）', price:'成人1,300日圓', access:'東武日光站徒步40分鐘或乘巴士', wiki:'https://zh.wikipedia.org/wiki/%E6%97%A5%E5%85%89%E6%9D%B1%E7%85%A7%E5%AE%AE' },
+  { id:2, category:'nature', badge:'瀑布', jp:'Kegon Falls', title:'華嚴瀑布', svgKey:'waterfall',
+    desc:'落差97公尺，與那智瀑布、袋田瀑布並稱「日本三大名瀑」。可搭乘電梯下降到觀景台，近距離感受壯闊水勢。秋季紅葉圍繞，美景如畫。',
+    hours:'8:00–17:00', price:'電梯費用570日圓', access:'中禪寺湖巴士站步行5分鐘', wiki:'https://zh.wikipedia.org/wiki/%E8%8F%AF%E5%9A%B4%E7%80%91%E5%B8%83' },
+  { id:3, category:'history', badge:'世界遺產', jp:'Rinnō-ji', title:'輪王寺', svgKey:'temple',
+    desc:'766年由勝道上人創建的天台宗寺院，本殿「三佛堂」是日光最大的木造建築，供奉高達8公尺的金色三尊佛像，莊嚴肅穆。',
+    hours:'8:00–17:00（冬季至16:00）', price:'成人400日圓', access:'東武日光站徒步35分鐘', wiki:'https://zh.wikipedia.org/wiki/%E8%BC%AA%E7%8E%8B%E5%AF%BA' },
+  { id:4, category:'nature', badge:'湖泊', jp:'Chūzenji-ko', title:'中禪寺湖', svgKey:'lake',
+    desc:'位於海拔1,269公尺的火山口湖，周長25公里，是日本最高處的天然湖。秋季楓葉染紅湖畔，波光粼粼倒映群山，令人心醉。',
+    hours:'全日開放', price:'免費', access:'東武日光站搭巴士約45分鐘', wiki:'https://zh.wikipedia.org/wiki/%E4%B8%AD%E7%A6%AA%E5%AF%BA%E6%B9%96' },
+  { id:5, category:'shrine', badge:'神社', jp:'Futarasan Jinja', title:'二荒山神社', svgKey:'shrine2',
+    desc:'供奉日光山神靈的古社，與東照宮、輪王寺同列世界文化遺產。「神橋」為其象徵，紅漆橋身橫跨大谷川，是日光最具代表性的地標之一。',
+    hours:'8:00–17:00', price:'免費（神苑參觀200日圓）', access:'東武日光站徒步35分鐘', wiki:'https://zh.wikipedia.org/wiki/%E4%BA%8C%E8%8D%92%E5%B1%B1%E7%A5%9E%E7%A4%BE_(%E6%97%A5%E5%85%89%E5%B8%82)' },
+  { id:6, category:'history', badge:'天然紀念物', jp:'Nikko Suginamiki', title:'日光杉並木街道', svgKey:'cedar',
+    desc:'江戶時代初期種植的37公里杉木大道，現存1萬2千棵以上、樹齡超過400年的老杉，為日本規模最大的杉木並木，已列為國家特別天然紀念物。',
+    hours:'全日開放', price:'免費', access:'由日光站沿表參道步行', wiki:'https://zh.wikipedia.org/wiki/%E6%97%A5%E5%85%89%E6%9D%89%E4%B8%A6%E6%9C%A8%E8%A1%97%E9%81%93' }
+];
+
+const foods = [
+  { id:101, category:'noodle', badge:'名物麵食', jp:'Yuba Soba', title:'湯葉蕎麥麵', svgKey:'soba',
+    desc:'日光以豆腐皮（湯葉）聞名，與當地手打蕎麥麵搭配，清淡鮮美。湯葉入口即化，蕎麥麵Q彈有勁，是日光最具代表性的傳統料理。',
+    hours:'11:00–15:00', price:'約1,200–1,800日圓', access:'東照宮參道周邊多家店鋪', wiki:'https://zh.wikipedia.org/wiki/%E8%B1%86%E8%85%90%E8%A1%A3' },
+  { id:102, category:'wagashi', badge:'和菓子', jp:'Nikko Yōkan', title:'日光羊羹', svgKey:'yokan',
+    desc:'日光特產的傳統紅豆羊羹，使用日光名水製作，口感細膩綿密。創業逾百年的老舖所製最為知名，常作為伴手禮帶回饋贈親友。',
+    hours:'依店鋪而異', price:'約400–800日圓', access:'東武日光站周邊商店街', wiki:'https://zh.wikipedia.org/wiki/%E7%BE%8A%E7%BE%B9' },
+  { id:103, category:'local', badge:'鄉土料理', jp:'Yuba Kaiseki', title:'湯葉懷石料理', svgKey:'kaiseki',
+    desc:'日光湯葉被稱為「山之海鮮」，製法源自京都，經日光寺院文化發揚光大。懷石套餐精緻優雅，是造訪日光的必嚐高級體驗。',
+    hours:'11:30–14:30、17:30–20:00', price:'約3,000–8,000日圓', access:'市內老旅館多附設懷石餐廳', wiki:'https://zh.wikipedia.org/wiki/%E8%B1%86%E8%85%90%E8%A1%A3' },
+  { id:104, category:'noodle', badge:'拉麵', jp:'Nikko Ramen', title:'日光醬油拉麵', svgKey:'ramen',
+    desc:'以日光山泉水熬製清澄雞骨高湯，配上在地醬油調製的淡雅醬汁，搭配手打麵條與煙燻叉燒，湯頭鮮甜不膩，是當地登山客最愛的暖胃選擇。',
+    hours:'11:00–20:00', price:'約850–1,200日圓', access:'日光站前商店街', wiki:'https://zh.wikipedia.org/wiki/%E6%8B%89%E9%BA%B5' },
+  { id:105, category:'wagashi', badge:'甜點', jp:'Chikara Mochi', title:'日光力餅', svgKey:'mochi',
+    desc:'以糯米製成的傳統麻糬，包裹細膩紅豆餡，外皮軟糯Q彈，甜而不膩。在東照宮表參道旁的老店可現做現買，搭配抹茶品嚐最為相宜。',
+    hours:'9:00–17:00', price:'約500–700日圓（一盒6入）', access:'東照宮表參道沿線', wiki:'https://zh.wikipedia.org/wiki/%E9%BA%BB%E7%B3%AC' },
+  { id:106, category:'local', badge:'溫泉料理', jp:'Onsen Tamago Teishoku', title:'溫泉蛋定食', svgKey:'onsen',
+    desc:'利用奧日光天然溫泉低溫慢煮的溫泉蛋，蛋白滑嫩、蛋黃濃郁，搭配鮮魚、季節蔬菜與白飯，構成樸實卻滋味深厚的山間定食。',
+    hours:'7:00–21:00（旅館附設）', price:'約800–1,500日圓', access:'奧日光・湯元溫泉旅館區', wiki:'https://zh.wikipedia.org/wiki/%E6%BA%AB%E6%B3%89%E8%9B%8B' }
+];
+
+// ── RENDER ───────────────────────────────────────────────
+function renderCards(data, containerId) {
+  const $grid = $('#' + containerId);
+  $grid.empty();
+  data.forEach(function(item, i) {
+    const delay = (i % 3) * 120;
+    const card = `<div class="spot-card" data-id="${item.id}" data-type="${containerId}" style="animation-delay:${delay}ms">
+      <div class="card-img-wrap">
+        <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">${illustrations[item.svgKey]}</svg>
+        <span class="card-badge">${item.badge}</span>
+      </div>
+      <div class="card-body-custom">
+        <p class="card-jp">${item.jp}</p>
+        <h3 class="card-title-custom">${item.title}</h3>
+        <p class="card-desc">${item.desc}</p>
+        <div class="card-meta">
+          <span><span class="meta-icon">&#9201;</span> ${item.hours.split('（')[0]}</span>
+          <span><span class="meta-icon">&#165;</span> ${item.price.split('（')[0]}</span>
+        </div>
+        <a href="#" class="card-more">詳細資訊 &rarr;</a>
+      </div>
+    </div>`;
+    $grid.append(card);
+  });
+  observeCards();
+}
+
+function observeCards() {
+  const obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) { $(entry.target).addClass('visible'); obs.unobserve(entry.target); }
+    });
+  }, { threshold: 0.1 });
+  $('.spot-card, .tip-card').each(function() { obs.observe(this); });
+}
+
+function openModal(id, type) {
+  const allData = type === 'spots-grid' ? spots : foods;
+  const item = allData.find(d => d.id === parseInt(id));
+  if (!item) return;
+  $('#modal-svg').html(illustrations[item.svgKey]);
+  $('#modal-badge').text(item.badge);
+  $('#modal-jp').text(item.jp);
+  $('#modal-title').text(item.title);
+  $('#modal-desc').text(item.desc);
+  $('#modal-wiki').attr('href', item.wiki);
+  $('#modal-info').html(`
+    <div class="modal-info-row"><span class="info-label">開放時間</span><span>${item.hours}</span></div>
+    <div class="modal-info-row"><span class="info-label">費用</span><span>${item.price}</span></div>
+    <div class="modal-info-row"><span class="info-label">交通</span><span>${item.access}</span></div>`);
+  new bootstrap.Modal(document.getElementById('detailModal')).show();
+}
+
+$(document).on('click', '.filter-btn', function() {
+  const $btn = $(this);
+  const $section = $btn.closest('section');
+  const filter = $btn.data('filter');
+  const isFood = $section.attr('id') === 'food';
+  const gridId = isFood ? 'food-grid' : 'spots-grid';
+  const allData = isFood ? foods : spots;
+  $section.find('.filter-btn').removeClass('active');
+  $btn.addClass('active');
+  renderCards(filter === 'all' ? allData : allData.filter(d => d.category === filter), gridId);
+});
+
+$(document).on('click', '.spot-card', function(e) {
+  if (!$(e.target).hasClass('card-more')) {
+    openModal($(this).data('id'), $(this).data('type'));
+  }
+});
+$(document).on('click', '.card-more', function(e) {
+  e.preventDefault();
+  const $card = $(this).closest('.spot-card');
+  openModal($card.data('id'), $card.data('type'));
+});
+
+$(window).on('scroll', function() {
+  if ($(this).scrollTop() > 80) { $('#mainNav').addClass('scrolled'); $('#backTop').addClass('show'); }
+  else { $('#mainNav').removeClass('scrolled'); $('#backTop').removeClass('show'); }
+});
+$('#backTop').on('click', function() { $('html,body').animate({ scrollTop: 0 }, 600); });
+
+function observeTips() {
+  const obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        const delay = $(entry.target).data('delay') || 0;
+        setTimeout(function() { $(entry.target).addClass('visible'); }, delay);
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  $('.tip-card').each(function() { obs.observe(this); });
+}
+
+$(document).ready(function() {
+  setTimeout(function() { $('#loader').fadeOut(600); }, 1200);
+  renderCards(spots, 'spots-grid');
+  renderCards(foods, 'food-grid');
+  observeTips();
+  $('a[href^="#"]').on('click', function(e) {
+    const target = $(this.getAttribute('href'));
+    if (target.length) { e.preventDefault(); $('html,body').animate({ scrollTop: target.offset().top - 60 }, 700); }
+  });
+});
+</script>
+</body>
+</html>
